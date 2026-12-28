@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dodaj ogrzewane pomieszczenie",
+        "description": "Wybierz fizyczny przełącznik grzałki i czujnik temperatury. Czujniki pomiarowe są opcjonalne.",
+        "data": {
+          "name": "Nazwa pomieszczenia",
+          "heater_switch": "Przełącznik grzałki",
+          "temperature_sensor": "Czujnik temperatury pomieszczenia",
+          "power_sensor": "Czujnik mocy (opcjonalnie)",
+          "energy_sensor": "Czujnik energii (opcjonalnie)",
+          "current_sensor": "Czujnik prądu (opcjonalnie)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Pomieszczenie o tej nazwie jest już skonfigurowane."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Czujniki pomiarowe",
+        "description": "Wybierz lub zmień opcjonalne czujniki pomiarowe.",
+        "data": {
+          "power_sensor": "Czujnik mocy",
+          "energy_sensor": "Czujnik energii",
+          "current_sensor": "Czujnik prądu"
+        }
+      }
+    }
+  }
+}
