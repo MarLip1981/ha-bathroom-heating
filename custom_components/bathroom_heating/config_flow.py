@@ -5,6 +5,7 @@ from __future__ import annotations
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.util import slugify
 
@@ -32,8 +33,6 @@ class BathroomHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         """Collect the room and source entities."""
-        errors = {}
-
         if user_input is not None:
             room_name = user_input["name"].strip()
             await self.async_set_unique_id(slugify(room_name))
@@ -65,42 +64,33 @@ class BathroomHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_CURRENT_SENSOR): _entity_selector("sensor"),
             }
         )
-        return self.async_show_form(
-            step_id="user", data_schema=schema, errors=errors
-        )
+        return self.async_show_form(step_id="user", data_schema=schema)
 
     @staticmethod
+    @callback
     def async_get_options_flow(config_entry):
-        """Create the options flow."""
-        return BathroomHeatingOptionsFlow(config_entry)
+        """Create an options flow."""
+        return BathroomHeatingOptionsFlow()
 
 
-class BathroomHeatingOptionsFlow(config_entries.OptionsFlow):
-    """Edit the selected source entities without YAML."""
-
-    def __init__(self, config_entry):
-        self.config_entry = config_entry
+class BathroomHeatingOptionsFlow(config_entries.OptionsFlowWithReload):
+    """Edit optional measurement entities and reload the room."""
 
     async def async_step_init(self, user_input=None):
         """Update optional measurement entities."""
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
-        current = self.config_entry.options
         schema = vol.Schema(
             {
-                vol.Optional(
-                    CONF_POWER_SENSOR,
-                    default=current.get(CONF_POWER_SENSOR),
-                ): _entity_selector("sensor"),
-                vol.Optional(
-                    CONF_ENERGY_SENSOR,
-                    default=current.get(CONF_ENERGY_SENSOR),
-                ): _entity_selector("sensor"),
-                vol.Optional(
-                    CONF_CURRENT_SENSOR,
-                    default=current.get(CONF_CURRENT_SENSOR),
-                ): _entity_selector("sensor"),
+                vol.Optional(CONF_POWER_SENSOR): _entity_selector("sensor"),
+                vol.Optional(CONF_ENERGY_SENSOR): _entity_selector("sensor"),
+                vol.Optional(CONF_CURRENT_SENSOR): _entity_selector("sensor"),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                schema, self.config_entry.options
+            ),
+        )
