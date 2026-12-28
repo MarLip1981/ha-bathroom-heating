@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a heating room",
+        "description": "Choose the room's physical heater switch and temperature sensor. Measurement sensors are optional.",
+        "data": {
+          "name": "Room name",
+          "heater_switch": "Heater switch",
+          "temperature_sensor": "Room temperature sensor",
+          "power_sensor": "Power sensor (optional)",
+          "energy_sensor": "Energy sensor (optional)",
+          "current_sensor": "Current sensor (optional)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "A room with this name is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Measurement sensors",
+        "description": "Select or change optional measurement sensors.",
+        "data": {
+          "power_sensor": "Power sensor",
+          "energy_sensor": "Energy sensor",
+          "current_sensor": "Current sensor"
+        }
+      }
+    }
+  }
+}
