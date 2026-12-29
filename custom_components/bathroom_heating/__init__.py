@@ -22,7 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 
 FRONTEND_DIR = Path(__file__).parent / "www"
 FRONTEND_URL = "/bathroom_heating"
-CARD_VERSION = "0.2.2"
+CARD_VERSION = "0.2.3"
 CARD_URL = f"{FRONTEND_URL}/bathroom-heating-card.js?v={CARD_VERSION}"
 CARD_RESOURCE_REGISTERED = f"{DOMAIN}_card_resource_registered"
 
