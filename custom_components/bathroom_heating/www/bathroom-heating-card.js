@@ -52,14 +52,26 @@ class BathroomHeatingCard extends HTMLElement {
     if (this._historyCard) this._historyCard.hass = hass;
     this._loadEmbeddedCards();
   }
-  getCardSize() { return 8; }
-  getGridOptions() { return { columns: 12, rows: 8, min_rows: 5, min_columns: 6 }; }
+  getCardSize() {
+    // Masonry sizing uses 50 px units. Measure the rendered card so the
+    // dashboard does not place the next card over this long, responsive card.
+    const card = this.shadowRoot?.querySelector("ha-card");
+    const height = card?.getBoundingClientRect().height || card?.scrollHeight || 400;
+    return Math.max(1, Math.ceil(height / 50));
+  }
+
+  getGridOptions() {
+    // Sections view must follow the actual content height. A fixed row count
+    // made the dashboard grid shorter than this card and caused overlap.
+    return { columns: 12, rows: "auto", min_columns: 6 };
+  }
 
   _build() {
     if (this._built) return;
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display:block; color:var(--primary-text-color); }
+        :host { display:block; min-width:0; max-width:100%; box-sizing:border-box; color:var(--primary-text-color); }
+        ha-card { box-sizing:border-box; max-width:100%; min-width:0; }
         ha-card { overflow:hidden; padding:12px; }
         .heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 4px 10px; }
         .heading h2 { margin:0; font-size:1.15rem; font-weight:600; }
