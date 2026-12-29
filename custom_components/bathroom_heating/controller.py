@@ -32,8 +32,12 @@ class RoomController:
     def __init__(self, hass: HomeAssistant, entry) -> None:
         self.hass = hass
         self.entry = entry
-        self.switch_entity = entry.data[CONF_HEATER_SWITCH]
-        self.temperature_entity = entry.data[CONF_TEMPERATURE_SENSOR]
+        self.switch_entity = entry.options.get(
+            CONF_HEATER_SWITCH, entry.data[CONF_HEATER_SWITCH]
+        )
+        self.temperature_entity = entry.options.get(
+            CONF_TEMPERATURE_SENSOR, entry.data[CONF_TEMPERATURE_SENSOR]
+        )
 
         self.hvac_mode = "off"
         self.preset_mode = "comfort"
