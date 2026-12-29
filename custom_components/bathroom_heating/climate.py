@@ -14,6 +14,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .controller import RoomController
@@ -108,9 +109,7 @@ class BathroomHeatingClimate(ClimateEntity):
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Handle AUTO, MANUAL (HEAT), and OFF."""
         self._controller.async_select_mode(hvac_mode.value)
-        await self._controller._async_tick(__import__(
-            "homeassistant.util.dt", fromlist=["utcnow"]
-        ).utcnow())
+        await self._controller._async_tick(dt_util.utcnow())
         self.async_write_ha_state()
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
