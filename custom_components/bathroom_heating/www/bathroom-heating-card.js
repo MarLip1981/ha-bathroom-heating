@@ -58,6 +58,8 @@ class BathroomHeatingCard extends HTMLElement {
         .stat { min-width:0; padding:10px; border-radius:11px; background:var(--secondary-background-color); }
         .stat-label { color:var(--secondary-text-color); font-size:.72rem; }
         .stat-value { margin-top:4px; font-size:1.05rem; font-weight:600; overflow-wrap:anywhere; }
+        .energy-periods { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+        .energy-periods:empty { display:none; }
         .history { margin-top:12px; }
         .history:empty { display:none; }
         .history-title { margin:14px 2px 6px; font-size:.88rem; font-weight:600; }
@@ -66,6 +68,7 @@ class BathroomHeatingCard extends HTMLElement {
           ha-card { padding:9px; }
           .controls { grid-template-columns:1fr; gap:10px; }
           .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+          .energy-periods { grid-template-columns:1fr 1fr; }
           button { flex:1 1 auto; }
         }
       </style>
@@ -101,6 +104,7 @@ class BathroomHeatingCard extends HTMLElement {
           </div>
         </div>
         <div class="stats"></div>
+        <div class="energy-periods"></div>
         <div class="history"></div>
       </ha-card>`;
     this.shadowRoot.querySelectorAll("[data-mode]").forEach((button) => {
@@ -145,6 +149,34 @@ class BathroomHeatingCard extends HTMLElement {
           historySlot.replaceChildren(label, history);
         }
         history.hass = this._hass;
+      }
+      const energyEntity = this._findRelatedEntity("_energy");
+      const energyState = energyEntity && this._hass.states[energyEntity];
+      const energyClass = energyState?.attributes?.state_class;
+      if (energyEntity && ["total", "total_increasing"].includes(energyClass)) {
+        const periodConfigs = [
+          {
+            type: "statistic",
+            entity: energyEntity,
+            name: "Zużycie dzisiaj",
+            stat_type: "change",
+            period: { calendar: { period: "day" } },
+          },
+          {
+            type: "statistic",
+            entity: energyEntity,
+            name: "Zużycie w tym miesiącu",
+            stat_type: "change",
+            period: { calendar: { period: "month" } },
+          },
+        ];
+        const periodCards = await Promise.all(
+          periodConfigs.map((config) => helpers.createCardElement(config))
+        );
+        const periodSlot = this.shadowRoot.querySelector(".energy-periods");
+        if (periodSlot) periodSlot.replaceChildren(...periodCards);
+        this._energyPeriodCards = periodCards;
+        periodCards.forEach((card) => { card.hass = this._hass; });
       }
     } catch (error) {
       console.error("Bathroom Heating: nie udało się załadować natywnego termostatu", error);
@@ -231,6 +263,7 @@ class BathroomHeatingCard extends HTMLElement {
     }
     if (this._thermostat) this._thermostat.hass = this._hass;
     if (this._historyCard) this._historyCard.hass = this._hass;
+    this._energyPeriodCards?.forEach((card) => { card.hass = this._hass; });
   }
 }
 if (!customElements.get("bathroom-heating-card")) {
