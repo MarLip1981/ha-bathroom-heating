@@ -22,7 +22,7 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 TICK_INTERVAL = timedelta(seconds=10)
-OWN_CONTEXT_TTL = timedelta(seconds=30)
+OWN_CONTEXT_TTL = timedelta(seconds=5)
 TEMPERATURE_MAX_AGE = timedelta(minutes=15)
 
 
@@ -134,6 +134,22 @@ class RoomController:
 
         if expected and expected[0] == new_state.state and expected[1] >= now:
             self._own_contexts.pop(context.id, None)
+            self.fault = None
+            self._update_switch_timestamps(new_state.state, now)
+            return
+
+        # Some device integrations do not preserve service context on the
+        # reported state. Use a short-lived, exact-target fallback. A state
+        # change to the opposite value is never swallowed by this fallback.
+        fallback = next(
+            (
+                key for key, (target, expires) in self._own_contexts.items()
+                if target == new_state.state and expires >= now
+            ),
+            None,
+        )
+        if fallback is not None:
+            self._own_contexts.pop(fallback, None)
             self.fault = None
             self._update_switch_timestamps(new_state.state, now)
             return
