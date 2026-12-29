@@ -21,16 +21,33 @@
   "options": {
     "step": {
       "init": {
-        "title": "Measurement sensors",
-        "description": "Select or change optional measurement sensors.",
+        "title": "Thermostat and safety settings",
+        "description": "Configure the daily schedule, temperature presets and heating safety limits.",
         "data": {
+          "schedule_enabled": "Enable schedule",
+          "schedule_start": "Schedule start",
+          "schedule_end": "Schedule end",
+          "comfort_temperature": "Comfort temperature",
+          "eco_temperature": "Eco temperature",
+          "sleep_temperature": "Sleep temperature",
+          "manual_duration": "Manual heating duration",
+          "hysteresis": "Temperature hysteresis",
+          "minimum_on_time": "Minimum ON time",
+          "minimum_off_time": "Minimum OFF time",
+          "max_continuous_on_time": "Maximum continuous heating time",
+          "min_target_temperature": "Minimum target temperature",
+          "max_target_temperature": "Maximum target temperature",
           "heater_switch": "Heater switch",
           "temperature_sensor": "Room temperature sensor",
           "power_sensor": "Power sensor",
           "energy_sensor": "Energy sensor",
           "current_sensor": "Current sensor"
-        }
+        },
+        "data_description": {}
       }
+    },
+    "error": {
+      "invalid_temperature_range": "Minimum target temperature must be lower than maximum target temperature."
     }
   }
 }
