@@ -239,14 +239,13 @@ class RoomController:
 
     async def _async_tick(self, now: datetime) -> None:
         """Run safety checks and the thermostat hysteresis loop."""
-        if self.fault:
-            return
-
         switch_state = self.hass.states.get(self.switch_entity)
         if switch_state is None or switch_state.state in ("unknown", "unavailable"):
             self.fault = "Gniazdko jest niedostępne"
             self.status = self.fault
             return
+        if self.fault == "Gniazdko jest niedostępne":
+            self.fault = None
 
         if self.hvac_mode == "heat" and self.manual_until and now >= self.manual_until:
             self.hvac_mode = "off"
@@ -271,6 +270,8 @@ class RoomController:
             self.status = self.fault
             await self.async_set_heater(False)
             return
+        if self.fault == "Brak aktualnego odczytu temperatury":
+            self.fault = None
 
         if self.heater_on_since and self.is_heater_on:
             if now - self.heater_on_since >= self.maximum_continuous_on_time:
