@@ -306,7 +306,7 @@ class RoomController:
             self.hvac_mode = "off"
             self.manual_until = None
             self.stop_latched = True
-            self.status = "Koniec 45-minutowego dogrzewania"
+            self.status = f"Koniec {int(self.manual_duration.total_seconds() // 60)}-minutowego dogrzewania"
             await self.async_set_heater(False)
             return
 
@@ -333,7 +333,7 @@ class RoomController:
                 self.hvac_mode = "off"
                 self.manual_until = None
                 self.stop_latched = True
-                self.fault = "Przekroczono limit 90 minut ciągłego grzania"
+                self.fault = f"Przekroczono limit {int(self.maximum_continuous_on_time.total_seconds() // 60)} minut ciągłego grzania"
                 self.status = self.fault
                 await self.async_set_heater(False)
                 return
@@ -361,4 +361,5 @@ class RoomController:
                 return
 
         await self.async_set_heater(should_heat)
-        self.status = "Grzanie" if should_heat else "Regulator wyłączył grzałkę"
+        if self.fault is None:
+            self.status = "Grzanie" if should_heat else "Regulator wyłączył grzałkę"
