@@ -88,7 +88,8 @@ class RoomController:
             return None
         if not -20 <= value <= 60:
             return None
-        if dt_util.utcnow() - state.last_updated > TEMPERATURE_MAX_AGE:
+        last_reported = getattr(state, "last_reported", state.last_updated)
+        if dt_util.utcnow() - last_reported > TEMPERATURE_MAX_AGE:
             return None
         return value
 
@@ -252,7 +253,7 @@ class RoomController:
         """Check a daily schedule, including ranges crossing midnight."""
         if not self.schedule_enabled:
             return False
-        current = now.timetz().replace(tzinfo=None)
+        current = dt_util.as_local(now).time().replace(tzinfo=None)
         if self.schedule_start <= self.schedule_end:
             return self.schedule_start <= current < self.schedule_end
         return current >= self.schedule_start or current < self.schedule_end
