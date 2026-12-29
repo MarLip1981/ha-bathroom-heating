@@ -36,7 +36,7 @@ class BathroomHeatingClimate(ClimateEntity):
     """Native Home Assistant thermostat for one room."""
 
     _attr_has_entity_name = True
-    _attr_temperature_unit = "°C"
+    _attr_native_temperature_unit = "°C"
     _attr_min_temp = 5
     _attr_max_temp = 30
     _attr_target_temperature_step = 0.5
@@ -69,13 +69,13 @@ class BathroomHeatingClimate(ClimateEntity):
         return self._controller.preset_mode
 
     @property
-    def current_temperature(self) -> float | None:
-        """Return the measured room temperature."""
+    def native_current_temperature(self) -> float | None:
+        """Return the measured room temperature in Celsius."""
         return self._controller.current_temperature
 
     @property
-    def target_temperature(self) -> float:
-        """Return the requested room temperature."""
+    def native_target_temperature(self) -> float:
+        """Return the requested room temperature in Celsius."""
         return self._controller.target_temperature
 
     @property
