@@ -41,24 +41,29 @@ async def _async_register_card_resource(hass: HomeAssistant) -> None:
     if lovelace is None:
         _LOGGER.warning("Lovelace is not available; Bathroom Heating card was not registered")
         return
+    if hass.data.get(CARD_RESOURCE_REGISTERED):
+        return
+    hass.data[CARD_RESOURCE_REGISTERED] = "registering"
 
     if lovelace.resource_mode == "yaml":
         # YAML resources are read-only. Keep the integration-provided module
         # available globally as a fallback for YAML-managed dashboards.
         add_extra_js_url(hass, CARD_URL)
+        hass.data[CARD_RESOURCE_REGISTERED] = True
         return
 
     resources = lovelace.resources
     # This also forces lazy loading of the storage collection. Registering
     # before it is loaded can overwrite resources belonging to other cards.
-    await resources.async_get_info()
-    if any(item.get("url") == CARD_URL for item in resources.async_items()):
+    try:
+        await resources.async_get_info()
+        if not any(item.get("url") == CARD_URL for item in resources.async_items()):
+            await resources.async_create_item({"res_type": "module", "url": CARD_URL})
         hass.data[CARD_RESOURCE_REGISTERED] = True
-        return
-
-    await resources.async_create_item({"res_type": "module", "url": CARD_URL})
-    hass.data[CARD_RESOURCE_REGISTERED] = True
-    _LOGGER.info("Registered Bathroom Heating Lovelace card resource: %s", CARD_URL)
+        _LOGGER.info("Bathroom Heating Lovelace card resource is registered: %s", CARD_URL)
+    except Exception:
+        hass.data.pop(CARD_RESOURCE_REGISTERED, None)
+        _LOGGER.exception("Could not register the Bathroom Heating Lovelace card resource")
 
 
 async def _async_remove_card_resource(hass: HomeAssistant) -> None:
