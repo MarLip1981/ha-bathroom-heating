@@ -59,6 +59,8 @@ class BathroomHeatingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required("name"): str,
                 vol.Required(CONF_HEATER_SWITCH): _entity_selector("switch"),
                 vol.Required(CONF_TEMPERATURE_SENSOR): _entity_selector("sensor"),
+                vol.Required(CONF_HEATER_SWITCH): _entity_selector("switch"),
+                vol.Required(CONF_TEMPERATURE_SENSOR): _entity_selector("sensor"),
                 vol.Optional(CONF_POWER_SENSOR): _entity_selector("sensor"),
                 vol.Optional(CONF_ENERGY_SENSOR): _entity_selector("sensor"),
                 vol.Optional(CONF_CURRENT_SENSOR): _entity_selector("sensor"),
@@ -79,7 +81,21 @@ class BathroomHeatingOptionsFlow(config_entries.OptionsFlowWithReload):
     async def async_step_init(self, user_input=None):
         """Update optional measurement entities."""
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            return self.async_create_entry(
+                title="",
+                data={
+                    CONF_HEATER_SWITCH: user_input[CONF_HEATER_SWITCH],
+                    CONF_TEMPERATURE_SENSOR: user_input[CONF_TEMPERATURE_SENSOR],
+                    **{
+                        key: user_input.get(key)
+                        for key in (
+                            CONF_POWER_SENSOR,
+                            CONF_ENERGY_SENSOR,
+                            CONF_CURRENT_SENSOR,
+                        )
+                    },
+                },
+            )
 
         schema = vol.Schema(
             {
@@ -91,6 +107,11 @@ class BathroomHeatingOptionsFlow(config_entries.OptionsFlowWithReload):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                schema, self.config_entry.options
+                schema,
+                {
+                    CONF_HEATER_SWITCH: self.config_entry.data[CONF_HEATER_SWITCH],
+                    CONF_TEMPERATURE_SENSOR: self.config_entry.data[CONF_TEMPERATURE_SENSOR],
+                    **self.config_entry.options,
+                },
             ),
         )
