@@ -14,7 +14,27 @@ class BathroomHeatingCard extends HTMLElement {
   static getStubConfig(hass, entities, entitiesFallback) {
     const available = [...(entities || []), ...(entitiesFallback || [])];
     const climate = available.find((entityId) => entityId.startsWith("climate."));
-    return { entity: climate || "climate.bathroom_heating" };
+    return { entity: climate || "" };
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        {
+          name: "entity",
+          required: true,
+          selector: {
+            entity: {
+              domain: "climate",
+            },
+          },
+        },
+      ],
+      computeHelper: (schema) =>
+        schema.name === "entity"
+          ? "Wybierz encję termostatu utworzoną przez integrację Bathroom Heating."
+          : undefined,
+    };
   }
 
   setConfig(config) {
@@ -359,6 +379,6 @@ if (!window.customCards.some((card) => card.type === "bathroom-heating-card")) {
     type: "bathroom-heating-card",
     name: "Bathroom Heating",
     description: "Sterowanie termostatem, tryby pracy, status i statystyki ogrzewania.",
-    preview: true,
+    preview: false,
   });
 }
