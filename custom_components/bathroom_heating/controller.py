@@ -282,6 +282,7 @@ class RoomController:
             self.minimum_target_temperature,
             min(self.maximum_target_temperature, float(temperature)),
         )
+        self.preset_mode = None
 
     def _schedule_active(self, now: datetime) -> bool:
         """Check a daily schedule, including ranges crossing midnight."""
