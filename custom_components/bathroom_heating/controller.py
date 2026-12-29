@@ -18,6 +18,14 @@ from .const import (
     DEFAULT_SCHEDULE_END,
     DEFAULT_SCHEDULE_START,
     DEFAULT_SLEEP_TEMPERATURE,
+    CONF_SCHEDULE_ENABLED, CONF_SCHEDULE_START, CONF_SCHEDULE_END,
+    CONF_COMFORT_TEMPERATURE, CONF_ECO_TEMPERATURE, CONF_SLEEP_TEMPERATURE,
+    CONF_MANUAL_DURATION, CONF_HYSTERESIS, CONF_MINIMUM_ON_TIME,
+    CONF_MINIMUM_OFF_TIME, CONF_MAX_CONTINUOUS_ON_TIME,
+    CONF_MIN_TARGET_TEMPERATURE, CONF_MAX_TARGET_TEMPERATURE,
+    DEFAULT_SCHEDULE_ENABLED, DEFAULT_HYSTERESIS, DEFAULT_MINIMUM_ON_TIME,
+    DEFAULT_MINIMUM_OFF_TIME, DEFAULT_MAX_CONTINUOUS_ON_TIME,
+    DEFAULT_MIN_TARGET_TEMPERATURE, DEFAULT_MAX_TARGET_TEMPERATURE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -39,18 +47,45 @@ class RoomController:
             CONF_TEMPERATURE_SENSOR, entry.data[CONF_TEMPERATURE_SENSOR]
         )
 
+        options = entry.options
         self.hvac_mode = "off"
         self.preset_mode = "comfort"
-        self.target_temperature = DEFAULT_COMFORT_TEMPERATURE
-        self.hysteresis = 0.3
-        self.minimum_on_time = timedelta(seconds=60)
-        self.minimum_off_time = timedelta(seconds=60)
-        self.maximum_continuous_on_time = timedelta(minutes=90)
-        self.manual_duration = timedelta(minutes=DEFAULT_MANUAL_DURATION)
-
-        self.schedule_start = time.fromisoformat(DEFAULT_SCHEDULE_START)
-        self.schedule_end = time.fromisoformat(DEFAULT_SCHEDULE_END)
-        self.schedule_enabled = True
+        self.minimum_target_temperature = float(options.get(
+            CONF_MIN_TARGET_TEMPERATURE, DEFAULT_MIN_TARGET_TEMPERATURE
+        ))
+        self.maximum_target_temperature = float(options.get(
+            CONF_MAX_TARGET_TEMPERATURE, DEFAULT_MAX_TARGET_TEMPERATURE
+        ))
+        self.target_temperature = float(options.get(
+            CONF_COMFORT_TEMPERATURE, DEFAULT_COMFORT_TEMPERATURE
+        ))
+        self.hysteresis = float(options.get(CONF_HYSTERESIS, DEFAULT_HYSTERESIS))
+        self.minimum_on_time = timedelta(seconds=int(options.get(
+            CONF_MINIMUM_ON_TIME, DEFAULT_MINIMUM_ON_TIME
+        )))
+        self.minimum_off_time = timedelta(seconds=int(options.get(
+            CONF_MINIMUM_OFF_TIME, DEFAULT_MINIMUM_OFF_TIME
+        )))
+        self.maximum_continuous_on_time = timedelta(minutes=int(options.get(
+            CONF_MAX_CONTINUOUS_ON_TIME, DEFAULT_MAX_CONTINUOUS_ON_TIME
+        )))
+        self.manual_duration = timedelta(minutes=int(options.get(
+            CONF_MANUAL_DURATION, DEFAULT_MANUAL_DURATION
+        )))
+        self.schedule_start = time.fromisoformat(options.get(
+            CONF_SCHEDULE_START, DEFAULT_SCHEDULE_START
+        ))
+        self.schedule_end = time.fromisoformat(options.get(
+            CONF_SCHEDULE_END, DEFAULT_SCHEDULE_END
+        ))
+        self.schedule_enabled = bool(options.get(
+            CONF_SCHEDULE_ENABLED, DEFAULT_SCHEDULE_ENABLED
+        ))
+        self._preset_temperatures = {
+            "comfort": float(options.get(CONF_COMFORT_TEMPERATURE, DEFAULT_COMFORT_TEMPERATURE)),
+            "eco": float(options.get(CONF_ECO_TEMPERATURE, DEFAULT_ECO_TEMPERATURE)),
+            "sleep": float(options.get(CONF_SLEEP_TEMPERATURE, DEFAULT_SLEEP_TEMPERATURE)),
+        }
 
         self.status = "Uruchamianie"
         self.fault: str | None = None
@@ -64,11 +99,7 @@ class RoomController:
     @property
     def preset_temperatures(self) -> dict[str, float]:
         """Configured target temperatures for the available presets."""
-        return {
-            "comfort": DEFAULT_COMFORT_TEMPERATURE,
-            "eco": DEFAULT_ECO_TEMPERATURE,
-            "sleep": DEFAULT_SLEEP_TEMPERATURE,
-        }
+        return self._preset_temperatures
 
     @property
     def is_heater_on(self) -> bool:
@@ -247,7 +278,10 @@ class RoomController:
 
     def async_set_target_temperature(self, temperature: float) -> None:
         """Set a custom target temperature."""
-        self.target_temperature = max(5.0, min(30.0, float(temperature)))
+        self.target_temperature = max(
+            self.minimum_target_temperature,
+            min(self.maximum_target_temperature, float(temperature)),
+        )
 
     def _schedule_active(self, now: datetime) -> bool:
         """Check a daily schedule, including ranges crossing midnight."""
