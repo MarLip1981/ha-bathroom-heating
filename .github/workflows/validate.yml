@@ -17,6 +17,8 @@ jobs:
           python-version: "3.13"
       - name: Check Python syntax
         run: python -m compileall -q custom_components
+      - name: Check dashboard card JavaScript
+        run: node --check custom_components/bathroom_heating/www/bathroom-heating-card.js
       - name: Validate JSON files
         run: |
           python - <<'PY'
