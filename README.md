@@ -2,7 +2,7 @@
 
 A lightweight, multi-room Home Assistant custom integration for electric heaters controlled by a switch and an external temperature sensor.
 
-> Status: initial design and implementation in progress. Do not use for unattended heating until the physical-control behavior and safety limits have been validated on the actual hardware.
+> Status: the integration and physical-control behavior have been tested by the project owner. The bundled dashboard card is now in its first implementation pass; its appearance and interaction still need validation in the target Home Assistant frontend.
 
 ## Goals
 
@@ -61,8 +61,8 @@ The first profile will support a daily schedule with an initial example of 19:30
 2. Config Flow / Options Flow with entity selectors and validation.
 3. Native climate entity and a single-room control loop with explicit command-origin tracking.
 4. Multi-room support and optional measurement/diagnostic sensors.
-5. Bundled dashboard card and native thermostat-card embedding.
-6. Hardware validation, safety tests, HACS packaging, and documentation.
+5. Bundled dashboard card with the native thermostat dial, room controls, status, measurements, and history.
+6. Dashboard validation on mobile/desktop, daily and monthly energy summaries, final HACS packaging, and documentation.
 
 ## Development principles
 
@@ -70,3 +70,19 @@ The first profile will support a daily schedule with an initial example of 19:30
 - Do not modify unrelated repositories or projects.
 - Prefer Home Assistant core APIs and avoid heavyweight dependencies.
 - Test each stage before adding the next feature.
+
+
+## Bundled dashboard card
+
+The integration includes its own Lovelace card. It is served and registered automatically when at least one Bathroom Heating config entry is loaded; no separate card repository or `button-card` dependency is required.
+
+Add the card from the dashboard card picker (search for **Bathroom Heating**) or use:
+
+```yaml
+type: custom:bathroom-heating-card
+entity: climate.your_room_thermostat
+```
+
+The `entity` must be the climate entity created by this integration. The card embeds Home Assistant's native thermostat card for the temperature dial and adds AUTO / MANUAL / OFF controls, temperature presets, controller status, available power/current/energy readings, the manual timer, and a 24-hour power history graph when a power sensor is configured.
+
+The first card version displays the configured cumulative energy reading. Separate daily and monthly energy totals are a follow-up item and are not represented as available until they are backed by reliable statistics.
