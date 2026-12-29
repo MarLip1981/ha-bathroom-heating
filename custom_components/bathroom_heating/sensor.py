@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
@@ -143,10 +143,22 @@ class BathroomHeatingSourceSensor(BathroomHeatingBaseSensor):
     def device_class(self):
         """Preserve the source sensor's device class."""
         state = self.hass.states.get(self._source_entity)
-        return state.attributes.get("device_class") if state else None
+        value = state.attributes.get("device_class") if state else None
+        if value is None:
+            return None
+        try:
+            return SensorDeviceClass(value)
+        except ValueError:
+            return None
 
     @property
     def state_class(self):
         """Preserve the source sensor's state class."""
         state = self.hass.states.get(self._source_entity)
-        return state.attributes.get("state_class") if state else None
+        value = state.attributes.get("state_class") if state else None
+        if value is None:
+            return None
+        try:
+            return SensorStateClass(value)
+        except ValueError:
+            return None
