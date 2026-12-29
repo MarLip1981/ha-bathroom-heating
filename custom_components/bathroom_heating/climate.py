@@ -12,8 +12,8 @@ from homeassistant.components.climate import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
@@ -40,14 +40,15 @@ class BathroomHeatingClimate(ClimateEntity):
     _attr_min_temp = 5
     _attr_max_temp = 30
     _attr_target_temperature_step = 0.5
-    _attr_supported_features = (\n        ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.PRESET_MODE\n    )
+    _attr_supported_features = (
+        ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.PRESET_MODE
+    )
     _attr_hvac_modes = [HVACMode.AUTO, HVACMode.HEAT, HVACMode.OFF]
     _attr_preset_modes = ["comfort", "eco", "sleep"]
     _attr_should_poll = True
 
     def __init__(self, entry: ConfigEntry, controller: RoomController) -> None:
         """Initialize the thermostat."""
-        self._entry = entry
         self._controller = controller
         self._attr_unique_id = entry.entry_id
         self._attr_name = entry.data["name"]
@@ -104,7 +105,6 @@ class BathroomHeatingClimate(ClimateEntity):
 
     async def async_update(self) -> None:
         """Refresh state from the controller."""
-        return
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Handle AUTO, MANUAL (HEAT), and OFF."""
