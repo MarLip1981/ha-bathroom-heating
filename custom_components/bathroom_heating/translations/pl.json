@@ -24,7 +24,9 @@
         "title": "Czujniki pomiarowe",
         "description": "Wybierz lub zmień opcjonalne czujniki pomiarowe.",
         "data": {
-          "power_sensor": "Czujnik mocy",
+          "heater_switch": "Przełącznik grzałki",
+          "temperature_sensor": "Czujnik temperatury pomieszczenia",
+          "power_sensor": "Czujnik mocy", 
           "energy_sensor": "Czujnik energii",
           "current_sensor": "Czujnik prądu"
         }
