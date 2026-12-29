@@ -21,16 +21,33 @@
   "options": {
     "step": {
       "init": {
-        "title": "Czujniki pomiarowe",
-        "description": "Wybierz lub zmień opcjonalne czujniki pomiarowe.",
+        "title": "Ustawienia termostatu i zabezpieczeń",
+        "description": "Skonfiguruj harmonogram dobowy, temperatury presetów i limity bezpieczeństwa ogrzewania.",
         "data": {
+          "schedule_enabled": "Włącz harmonogram",
+          "schedule_start": "Początek harmonogramu",
+          "schedule_end": "Koniec harmonogramu",
+          "comfort_temperature": "Temperatura komfortowa",
+          "eco_temperature": "Temperatura ECO",
+          "sleep_temperature": "Temperatura nocna",
+          "manual_duration": "Czas ręcznego dogrzewania",
+          "hysteresis": "Histereza temperatury",
+          "minimum_on_time": "Minimalny czas załączenia",
+          "minimum_off_time": "Minimalny czas wyłączenia",
+          "max_continuous_on_time": "Maksymalny czas ciągłego grzania",
+          "min_target_temperature": "Minimalna temperatura zadana",
+          "max_target_temperature": "Maksymalna temperatura zadana",
           "heater_switch": "Przełącznik grzałki",
           "temperature_sensor": "Czujnik temperatury pomieszczenia",
-          "power_sensor": "Czujnik mocy", 
+          "power_sensor": "Czujnik mocy",
           "energy_sensor": "Czujnik energii",
           "current_sensor": "Czujnik prądu"
-        }
+        },
+        "data_description": {}
       }
+    },
+    "error": {
+      "invalid_temperature_range": "Minimalna temperatura zadana musi być niższa od maksymalnej."
     }
   }
 }
