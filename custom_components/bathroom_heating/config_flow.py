@@ -137,7 +137,14 @@ class BathroomHeatingOptionsFlow(config_entries.OptionsFlowWithReload):
     async def async_step_init(self, user_input=None):
         """Update selected source entities and controller settings."""
         if user_input is not None:
-            if user_input[CONF_MIN_TARGET_TEMPERATURE] >= user_input[CONF_MAX_TARGET_TEMPERATURE]:
+            low = user_input[CONF_MIN_TARGET_TEMPERATURE]
+            high = user_input[CONF_MAX_TARGET_TEMPERATURE]
+            presets = (
+                user_input[CONF_COMFORT_TEMPERATURE],
+                user_input[CONF_ECO_TEMPERATURE],
+                user_input[CONF_SLEEP_TEMPERATURE],
+            )
+            if low >= high or any(value < low or value > high for value in presets):
                 return self.async_show_form(
                     step_id="init",
                     data_schema=self.add_suggested_values_to_schema(
