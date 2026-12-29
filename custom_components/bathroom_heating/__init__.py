@@ -57,6 +57,13 @@ async def _async_register_card_resource(hass: HomeAssistant) -> None:
     # before it is loaded can overwrite resources belonging to other cards.
     try:
         await resources.async_get_info()
+        # Remove older versions of this integration's own card resource. Keeping
+        # stale versioned URLs would load multiple copies of the same custom element.
+        card_url_prefix = f"{FRONTEND_URL}/bathroom-heating-card.js"
+        for item in resources.async_items():
+            item_url = item.get("url", "")
+            if item_url.startswith(card_url_prefix) and item_url != CARD_URL:
+                await resources.async_delete_item(item["id"])
         if not any(item.get("url") == CARD_URL for item in resources.async_items()):
             await resources.async_create_item({"res_type": "module", "url": CARD_URL})
         hass.data[CARD_RESOURCE_REGISTERED] = True
