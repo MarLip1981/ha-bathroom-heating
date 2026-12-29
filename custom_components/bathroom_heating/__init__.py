@@ -14,7 +14,6 @@ from homeassistant.core import (
     Event,
     HomeAssistant,
 )
-from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN, PLATFORMS
 from .controller import RoomController
@@ -23,7 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 
 FRONTEND_DIR = Path(__file__).parent / "www"
 FRONTEND_URL = "/bathroom_heating"
-CARD_VERSION = "0.2.0"
+CARD_VERSION = "0.2.1"
 CARD_URL = f"{FRONTEND_URL}/bathroom-heating-card.js?v={CARD_VERSION}"
 CARD_RESOURCE_REGISTERED = f"{DOMAIN}_card_resource_registered"
 
