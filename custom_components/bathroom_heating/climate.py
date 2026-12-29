@@ -67,7 +67,7 @@ class BathroomHeatingClimate(ClimateEntity):
         return HVACMode(self._controller.hvac_mode)
 
     @property
-    def preset_mode(self) -> str:
+    def preset_mode(self) -> str | None:
         """Return the selected temperature preset."""
         return self._controller.preset_mode
 
