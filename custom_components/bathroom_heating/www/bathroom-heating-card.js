@@ -31,7 +31,7 @@ class BathroomHeatingCard extends HTMLElement {
 
   _build() {
     if (this._built) return;
-    this.shadowRoot.innerHTML = \`
+    this.shadowRoot.innerHTML = `
       <style>
         :host { display:block; color:var(--primary-text-color); }
         ha-card { overflow:hidden; padding:12px; }
@@ -102,7 +102,7 @@ class BathroomHeatingCard extends HTMLElement {
         </div>
         <div class="stats"></div>
         <div class="history"></div>
-      </ha-card>\`;
+      </ha-card>`;
     this.shadowRoot.querySelectorAll("[data-mode]").forEach((button) => {
       button.addEventListener("click", () => this._setMode(button.dataset.mode));
     });
