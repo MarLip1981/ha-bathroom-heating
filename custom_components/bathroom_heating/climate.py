@@ -50,6 +50,8 @@ class BathroomHeatingClimate(ClimateEntity):
     def __init__(self, entry: ConfigEntry, controller: RoomController) -> None:
         """Initialize the thermostat."""
         self._controller = controller
+        self._attr_min_temp = controller.minimum_target_temperature
+        self._attr_max_temp = controller.maximum_target_temperature
         self._attr_unique_id = entry.entry_id
         self._attr_name = entry.data["name"]
         self._attr_device_info = DeviceInfo(
