@@ -11,6 +11,12 @@ class BathroomHeatingCard extends HTMLElement {
     this._built = false;
     this._loading = false;
   }
+  static getStubConfig(hass, entities, entitiesFallback) {
+    const available = [...(entities || []), ...(entitiesFallback || [])];
+    const climate = available.find((entityId) => entityId.startsWith("climate."));
+    return { entity: climate || "climate.bathroom_heating" };
+  }
+
   setConfig(config) {
     if (!config || typeof config.entity !== "string" || !config.entity.startsWith("climate.")) {
       throw new Error("Wybierz encję climate integracji Bathroom Heating.");
@@ -266,9 +272,87 @@ class BathroomHeatingCard extends HTMLElement {
     this._energyPeriodCards?.forEach((card) => { card.hass = this._hass; });
   }
 }
-if (!customElements.get("bathroom-heating-card")) {
-  customElements.define("bathroom-heating-card", BathroomHeatingCard);
-}
+// Home Assistant 2026.8+ may replace window.customElements during startup
+// with its scoped-registry polyfill. If this module runs before that swap, the
+// initial definition becomes invisible to Lovelace. Re-define on the active
+// registry after the HA element appears or when a bounded fallback poll detects
+// that the registry object has changed.
+const bathroomHeatingInitialRegistry = customElements;
+const bathroomHeatingPendingDefinitions = new Map();
+let bathroomHeatingRegistryPolls = 0;
+let bathroomHeatingRegistryWatcherStarted = false;
+
+const checkBathroomHeatingRegistry = () => {
+  const activeRegistry = window.customElements;
+  if (activeRegistry === bathroomHeatingInitialRegistry) {
+    // No registry swap: once HA itself is defined, there is nothing left to wait for.
+    if (bathroomHeatingInitialRegistry.get("home-assistant")) {
+      bathroomHeatingPendingDefinitions.clear();
+    }
+    return;
+  }
+
+  for (const [name, constructor] of bathroomHeatingPendingDefinitions) {
+    if (activeRegistry.get(name)) {
+      bathroomHeatingPendingDefinitions.delete(name);
+      continue;
+    }
+    try {
+      activeRegistry.define(name, constructor);
+      bathroomHeatingPendingDefinitions.delete(name);
+      console.info(
+        `Bathroom Heating: ponownie zarejestrowano ${name} po zmianie rejestru customElements.`
+      );
+    } catch (error) {
+      console.warn(`Bathroom Heating: ponowna rejestracja ${name} nie powiodła się.`, error);
+    }
+  }
+};
+
+const watchBathroomHeatingRegistry = () => {
+  if (
+    bathroomHeatingRegistryWatcherStarted ||
+    bathroomHeatingInitialRegistry.get("home-assistant")
+  ) {
+    return;
+  }
+  bathroomHeatingRegistryWatcherStarted = true;
+
+  // This signal is fast when the active registry is already HA's polyfilled one.
+  // If the registry is replaced after this module runs, the bounded poll catches it.
+  bathroomHeatingInitialRegistry
+    .whenDefined("home-assistant")
+    .then(checkBathroomHeatingRegistry)
+    .catch(() => undefined);
+
+  const poll = () => {
+    if (!bathroomHeatingPendingDefinitions.size || bathroomHeatingRegistryPolls >= 30) {
+      bathroomHeatingPendingDefinitions.clear();
+      return;
+    }
+    bathroomHeatingRegistryPolls += 1;
+    window.setTimeout(() => {
+      checkBathroomHeatingRegistry();
+      poll();
+    }, 1000);
+  };
+  poll();
+};
+
+const defineBathroomHeatingElement = (name, constructor) => {
+  try {
+    if (!bathroomHeatingInitialRegistry.get(name)) {
+      bathroomHeatingInitialRegistry.define(name, constructor);
+      bathroomHeatingPendingDefinitions.set(name, constructor);
+      watchBathroomHeatingRegistry();
+    }
+  } catch (error) {
+    console.warn(`Bathroom Heating: rejestracja elementu ${name} nie powiodła się.`, error);
+  }
+};
+
+defineBathroomHeatingElement("bathroom-heating-card", BathroomHeatingCard);
+
 window.customCards = window.customCards || [];
 if (!window.customCards.some((card) => card.type === "bathroom-heating-card")) {
   window.customCards.push({
