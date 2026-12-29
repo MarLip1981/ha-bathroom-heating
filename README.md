@@ -85,4 +85,4 @@ entity: climate.your_room_thermostat
 
 The `entity` must be the climate entity created by this integration. The card embeds Home Assistant's native thermostat card for the temperature dial and adds AUTO / MANUAL / OFF controls, temperature presets, controller status, available power/current/energy readings, the manual timer, and a 24-hour power history graph when a power sensor is configured.
 
-The first card version displays the configured cumulative energy reading. Separate daily and monthly energy totals are a follow-up item and are not represented as available until they are backed by reliable statistics.
+Daily and monthly energy values are shown using Home Assistant long-term statistics (`change`) when the selected energy sensor exposes a compatible `total` or `total_increasing` state class. The cumulative source reading remains visible as the lifetime meter. These period values depend on Recorder statistics being enabled and available for that sensor.
