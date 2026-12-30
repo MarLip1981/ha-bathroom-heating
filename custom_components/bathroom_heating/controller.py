@@ -12,6 +12,9 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_HEATER_SWITCH,
     CONF_TEMPERATURE_SENSOR,
+    CONF_POWER_SENSOR,
+    CONF_ENERGY_SENSOR,
+    CONF_CURRENT_SENSOR,
     DEFAULT_COMFORT_TEMPERATURE,
     DEFAULT_ECO_TEMPERATURE,
     DEFAULT_MANUAL_DURATION,
@@ -48,6 +51,11 @@ class RoomController:
         )
 
         options = entry.options
+        # Keep the explicitly selected plug telemetry entity IDs available to
+        # the climate entity and dashboard card. Never guess sensor IDs. 
+        self.power_entity = options.get(CONF_POWER_SENSOR)
+        self.energy_entity = options.get(CONF_ENERGY_SENSOR)
+        self.current_entity = options.get(CONF_CURRENT_SENSOR)
         self.hvac_mode = "off"
         self.preset_mode = "comfort"
         self.minimum_target_temperature = float(options.get(
