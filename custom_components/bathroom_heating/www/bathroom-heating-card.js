@@ -130,7 +130,7 @@ class BathroomHeatingCard extends HTMLElement {
             <div class="choices presets">
               <button data-preset="comfort" aria-pressed="false">Komfort</button>
               <button data-preset="eco" aria-pressed="false">ECO</button>
-              <button data-preset="sleep" aria-pressed="false">Sen</button>
+              <button data-preset="sleep" aria-pressed="false">Noc</button>
             </div>
           </section>
         </div>
@@ -227,11 +227,25 @@ class BathroomHeatingCard extends HTMLElement {
   }
 
   _findRelatedEntity(suffix) {
+    // Measurement source IDs are exposed by our climate entity from the
+    // exact selectors saved in the integration options. This avoids relying
+    // on the frontend's optional entity-registry cache being present.
+    const climate = this._hass?.states?.[this._config.entity];
+    const attrs = climate?.attributes || {};
+    const configuredSources = {
+      "_power": attrs.power_sensor,
+      "_energy": attrs.energy_sensor,
+      "_current": attrs.current_sensor,
+    };
+    if (configuredSources[suffix]) return configuredSources[suffix];
+
+    // Diagnostic entities created by this integration (for example the
+    // remaining manual timer) can still be resolved through entity registry.
     const registry = this._hass?.entities;
-    const climate = registry?.[this._config.entity];
-    if (!registry || !climate?.device_id) return null;
+    const climateEntity = registry?.[this._config.entity];
+    if (!registry || !climateEntity?.device_id) return null;
     for (const [entityId, item] of Object.entries(registry)) {
-      if (item.device_id === climate.device_id && item.unique_id?.endsWith(suffix)) return entityId;
+      if (item.device_id === climateEntity.device_id && item.unique_id?.endsWith(suffix)) return entityId;
     }
     return null;
   }
