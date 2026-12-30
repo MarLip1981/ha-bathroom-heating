@@ -102,6 +102,9 @@ class BathroomHeatingClimate(ClimateEntity):
             ),
             "physical_switch": self._controller.switch_entity,
             "temperature_sensor": self._controller.temperature_entity,
+            "power_sensor": self._controller.power_entity,
+            "energy_sensor": self._controller.energy_entity,
+            "current_sensor": self._controller.current_entity,
             "stop_latched": self._controller.stop_latched,
         }
 
